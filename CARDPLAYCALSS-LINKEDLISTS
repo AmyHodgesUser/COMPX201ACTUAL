@@ -1,0 +1,108 @@
+import java.util.Random;
+
+public class CardPlay {
+
+   //* main method to get everything set up and play the card game and annoce winner */
+    public static void main(String[] args) {
+
+        //create deck card linked list 
+        CardLinkedList deck = new CardLinkedList(); 
+        //create array for the suits 
+        String[] suits = {"Hearts", "Diamonds", "Clubs", "Spades"};
+
+        // Create 52-card deck
+        for (String suit : suits) {
+            for (int i = 1; i <= 13; i++) {
+                deck.add(new Card(i, suit));
+            }
+        }
+
+        // Create 4 player's cardl inked lists and array for turns
+        CardLinkedList player1 = new CardLinkedList();
+        CardLinkedList player2 = new CardLinkedList();
+        CardLinkedList player3 = new CardLinkedList();
+        CardLinkedList player4 = new CardLinkedList();
+        CardLinkedList[] players = {player1, player2, player3, player4};
+        
+        //random variable to get random cards
+        Random rand = new Random(); 
+
+        // Deal 5 cards to each player randomly 
+        for (int i = 0; i < 5; i++) {
+            for (CardLinkedList player : players) {
+                int index = rand.nextInt(deck.getLength());
+                Card drawn = deck.getCardAt(index);
+                player.add(drawn);
+                deck.remove(drawn);
+            }
+        }
+
+        // Start the pile with random 1 card
+        CardLinkedList pile = new CardLinkedList();
+        int index = rand.nextInt(deck.getLength());
+        Card startCard = deck.getCardAt(index);
+        pile.add(startCard);
+        deck.remove(startCard);
+
+        // bool to know when to stop game
+        boolean gameOver = false; 
+        // index of current player
+        int turn = 0; // 
+
+        //keep game running while no one has won or the deck is empty 
+        while (!gameOver) {
+            CardLinkedList currentPlayer = players[turn];
+            System.out.print("Player " + (turn + 1) + "'s turn: ");
+
+            // Try to play a card
+            boolean played = currentPlayer.play(pile);
+
+            if (played) {
+                System.out.print("Played a card. ");
+            } else {
+                // If can't play, draw from deck if available
+                if (!deck.isEmpty()) {
+                    Card drawnCard = deck.getCardAt(0);
+                    currentPlayer.add(drawnCard);
+                    deck.remove(drawnCard);
+                    System.out.print("No valid card, drew " + drawnCard.printCard() + ". ");
+                } else {
+                    System.out.print("No valid card and deck empty. ");
+                }
+            }
+
+            // Print player's current hand
+            System.out.print("Hand now: ");
+            currentPlayer.print();
+
+            // Check game end conditions
+            if (currentPlayer.getLength() == 0 || deck.isEmpty()) {
+                gameOver = true;
+                break;
+            }
+
+            // Next player
+            turn = (turn + 1) % players.length;
+        }
+
+        
+      // now that the game is no longer running end the game and print the pile
+        System.out.println("\nFinal pile:");
+        pile.print();
+
+        //finds the value of the fewest cards held by a player by first comparing with largest possible number (in case of ties)
+        System.out.println("Final hands:");
+        int fewestCards = Integer.MAX_VALUE;
+        for (CardLinkedList player : players) {
+            if (player.getLength() < fewestCards) fewestCards = player.getLength();
+        }
+       // determine player with fewest cards and print the winner and each players hand
+        for (int i = 0; i < players.length; i++) {
+            System.out.print("Player " + (i + 1) + " ");
+            players[i].print();
+            if (players[i].getLength() == fewestCards) {
+                System.out.println("WINNER! Player " + (i + 1));
+            }
+        }
+    }
+}
