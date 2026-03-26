@@ -1,0 +1,55 @@
+/** card class for making the cards in the game*/ 
+public class Card {
+   //cards number value
+   private int number;
+   //cards suit value
+   private String suit; 
+
+   //constructor sets the cards suit and value
+   public Card( int number, String suit){
+    this.number = number;
+    this.suit = suit; 
+
+   }
+   /** method to get cards number*/ 
+   public int getNumber() {return number;}
+   /** methdo to get the card's suit */
+   public String getSuit() {return suit;}
+
+   /**method to print cards */  
+   public String printCard(){
+    return number + " of " + suit;
+   }
+ /** checks if 2 cards are equal */
+   @Override 
+    public boolean equals(Object o) {
+        //check if object is a card
+        if (o instanceof Card) { 
+            //make 2nd object a card
+            Card card2nd = (Card) o; 
+            return this.number == card2nd.number && this.suit.equals(card2nd.suit);
+        }
+        return false;
+    }
+
+    //* method to determine if the current card is valid to play or not */
+    public boolean isValidPlay(Card c) {
+     //checks if the suits are equal
+    if (this.suit.equals(c.suit)) {
+        return true;
+    }
+
+    //  checks if number is one higher or lower
+    if (this.number == c.number + 1 || this.number == c.number - 1) {
+        return true;
+    }
+
+    if (c.number == 13 && this.number == 1) return true; 
+    if (c.number == 1 && this.number == 13) return true; 
+    
+    // card is not valid
+    return false; 
+    }
+
+
+   }
