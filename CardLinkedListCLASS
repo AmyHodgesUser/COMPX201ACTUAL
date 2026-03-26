@@ -1,0 +1,126 @@
+
+/** class for each of the card linked list for deck, pile and player's to hold cards*/
+public class CardLinkedList {
+
+    // node datafeild
+    private Node head; 
+
+    /** inner Node class to hold the card and the next item in linked list */
+    private class Node {
+        Card card;
+        Node next;
+
+        public Node(Card card) {
+            this.card = card;
+            this.next = null;
+        }
+    }
+
+    /** method to check if linked list is empty */
+    public boolean isEmpty() {
+        return head == null;
+    }
+
+    /** method to make the new node the head and add it to list */
+    public void add(Card c) {
+        //makes the new node with value but no next value
+        Node newNode = new Node(c); 
+        //sets the new node's next value to the current first element
+        newNode.next = head; 
+        // makes the new node the current head
+        head = newNode; 
+    }
+
+    /**get length of number of cards in linked list */
+    public int getLength() {
+        int count = 0;
+        Node current = head;
+        while (current != null) {
+            count++;
+            current = current.next;
+        }
+        return count;
+    }
+   /**print all cards in linked list */
+    public void print() {
+      Node current = head;
+
+      while (current != null) {
+        System.out.print(current.card.printCard());
+
+        if (current.next != null) {
+            System.out.print(", ");
+        }
+
+        current = current.next;
+    }
+
+        System.out.println();
+    }
+    /**check if list has the card*/
+    public boolean hasCard(Card c) {
+      Node current = head;
+
+      while (current != null) {
+        if (current.card.equals(c)) {
+            return true;
+        }
+        current = current.next;
+      }
+
+      return false;
+    }
+    /** method to retrieve card*/
+    public Card getCardAt(int i) {
+      Node current = head;
+      int index = 0;
+
+      while (current != null) {
+        if (index == i) {
+            return current.card;
+        }
+        current = current.next;
+        index++;
+      }
+
+      return null; // if index too big
+    }
+  /**method to remove card from linked list */ 
+  public void remove(Card c) {
+    if (head == null) return;
+
+    // if head is the one to remove
+    if (head.card.equals(c)) {
+        head = head.next;
+        return;
+    }
+
+    Node current = head;
+
+    while (current.next != null) {
+        if (current.next.card.equals(c)) {
+            current.next = current.next.next;
+            return;
+        }
+        current = current.next;
+    }
+  }
+/** method to play card if it's valid and inform if card has been platyed */ 
+  public boolean play(CardLinkedList pile) {
+    if (head == null) return false;
+
+    Card topCard = pile.getCardAt(0); 
+    Node current = head;
+    
+    // go through and try to find valid card and play it
+    while (current != null) {
+        if (current.card.isValidPlay(topCard)) {
+            pile.add(current.card);   
+            remove(current.card);     
+            return true;
+        }
+        current = current.next;
+    }
+    // didn't find card  to play
+    return false;
+  }
